@@ -85,6 +85,21 @@ export interface TaskRequirement {
   is_required: boolean;
 }
 
+export interface OpenErrand {
+  id: string;
+  title: string;
+  description: string;
+  task_type: TaskType;
+  urgency: Urgency;
+  area_name: string | null;
+  city: string | null;
+  budget: number;
+  currency: string;
+  estimated_duration_minutes: number;
+  is_round_trip: boolean;
+  created_at: string | null;
+}
+
 export interface Task {
   id: string;
   title: string;

@@ -1,7 +1,7 @@
 import json
 
 from fastapi import APIRouter, Depends, Form, Query, UploadFile
-from sqlalchemy import or_
+from sqlalchemy import or_, select
 from sqlalchemy.orm import Session, selectinload
 
 from app.api.deps import get_current_user, require_worker
@@ -9,7 +9,7 @@ from app.api.serializers import serialize_task, serialize_worker
 from app.db.session import get_db
 from app.core.exceptions import ConflictException
 from app.core.responses import success_response
-from app.models import User, WorkerProfile
+from app.models import AffinityType, CustomerWorkerAffinity, Task, TaskStatus, User, WorkerProfile
 from app.schemas.worker import (
     AvailabilityEntry,
     DocumentOut,
@@ -85,6 +85,53 @@ def scheduled_board(
 ):
     """Upcoming scheduled reservations open to verified workers."""
     items = TaskService(db).scheduled_board(user)
+    return success_response({"items": items, "total": len(items)})
+
+
+@router.get("/open-errands")
+def open_errands(
+    user: User = Depends(require_worker),
+    db: Session = Depends(get_db),
+):
+    """Live, paid errands available for verified workers to browse and bid on."""
+    profile = db.scalar(select(WorkerProfile).where(WorkerProfile.user_id == user.id))
+    if profile is None or not profile.is_verified:
+        raise ConflictException("Complete worker verification to browse open errands.")
+
+    blocked_customers = select(CustomerWorkerAffinity.customer_id).where(
+        CustomerWorkerAffinity.worker_id == user.id,
+        CustomerWorkerAffinity.affinity_type == AffinityType.BLACKLISTED.value,
+    )
+    tasks = db.scalars(
+        select(Task)
+        .where(
+            Task.status.in_([TaskStatus.SEARCHING_WORKER.value, TaskStatus.OFFERED.value]),
+            Task.assigned_worker_id.is_(None),
+            Task.is_scheduled.is_(False),
+            Task.payment_status.in_(["AUTHORIZED", "CAPTURED"]),
+            Task.customer_id.not_in(blocked_customers),
+        )
+        .order_by(Task.created_at.desc())
+        .limit(100)
+    ).all()
+
+    items = [
+        {
+            "id": task.id,
+            "title": task.title,
+            "description": (task.description or "")[:240],
+            "task_type": task.task_type,
+            "urgency": task.urgency,
+            "area_name": task.area_name,
+            "city": task.city,
+            "budget": float(task.budget or 0),
+            "currency": task.currency,
+            "estimated_duration_minutes": task.estimated_duration_minutes,
+            "is_round_trip": bool(task.is_round_trip),
+            "created_at": task.created_at.isoformat() if task.created_at else None,
+        }
+        for task in tasks
+    ]
     return success_response({"items": items, "total": len(items)})
 
 

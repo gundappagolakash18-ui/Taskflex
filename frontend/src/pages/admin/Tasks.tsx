@@ -47,6 +47,8 @@ export default function AdminTasks() {
         page,
         page_size: 20,
       }),
+    refetchInterval: 15_000,
+    refetchOnWindowFocus: true,
   });
 
   const cancel = useMutation({

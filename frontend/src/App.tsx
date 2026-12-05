@@ -27,6 +27,7 @@ const Tasks = lazy(() => import("@/pages/shared/Tasks"));
 const WorkerLayout = lazy(() => import("@/pages/worker/WorkerLayout"));
 const WorkerDashboard = lazy(() => import("@/pages/worker/Dashboard"));
 const WorkerOffers = lazy(() => import("@/pages/worker/Offers"));
+const WorkerMarketplace = lazy(() => import("@/pages/worker/Marketplace"));
 const WorkerScheduledBoard = lazy(() => import("@/pages/worker/ScheduledBoard"));
 const WorkerEarnings = lazy(() => import("@/pages/worker/Earnings"));
 const WorkerReviews = lazy(() => import("@/pages/worker/Reviews"));
@@ -92,6 +93,7 @@ export default function App() {
           <Route path="/worker" element={suspend(<WorkerLayout />)}>
             <Route index element={suspend(<WorkerDashboard />)} />
             <Route path="offers" element={suspend(<WorkerOffers />)} />
+            <Route path="marketplace" element={suspend(<WorkerMarketplace />)} />
             <Route path="scheduled" element={suspend(<WorkerScheduledBoard />)} />
             <Route path="tasks/:taskId" element={suspend(<TaskDetails />)} />
             <Route path="earnings" element={suspend(<WorkerEarnings />)} />

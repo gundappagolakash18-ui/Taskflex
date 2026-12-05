@@ -19,7 +19,7 @@ export default function BidComposer({
   open,
   onClose,
 }: {
-  task: Task;
+  task: Pick<Task, "id" | "title" | "budget" | "currency">;
   open: boolean;
   onClose: () => void;
 }) {

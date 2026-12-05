@@ -4,6 +4,7 @@ import type {
   AvailabilityEntry,
   EarningsSummary,
   OfferWithTask,
+  OpenErrand,
   Paginated,
   ScheduledSlot,
   Worker,
@@ -72,6 +73,9 @@ export const workersApi = {
     api
       .get<{ items: ScheduledSlot[]; total: number }>("/workers/scheduled-board")
       .then((r) => r.data),
+
+  openErrands: () =>
+    api.get<{ items: OpenErrand[]; total: number }>("/workers/open-errands").then((r) => r.data),
 
   myDocuments: () =>
     api.get<{ items: import("@/types").WorkerDocument[] }>("/workers/me/documents").then((r) => r.data.items),

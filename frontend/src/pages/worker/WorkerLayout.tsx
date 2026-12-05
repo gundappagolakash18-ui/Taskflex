@@ -1,5 +1,5 @@
 import { NavLink, Outlet, useNavigate } from "react-router-dom";
-import { Bell, Briefcase, CalendarClock, Home, IndianRupee, MessageSquare, Settings, Star } from "lucide-react";
+import { Bell, Briefcase, CalendarClock, Compass, Home, IndianRupee, MessageSquare, Settings, Star } from "lucide-react";
 import { useAuthStore } from "@/stores/auth";
 import { useNotificationStore } from "@/stores/notifications";
 import { Avatar } from "@/components/ui";
@@ -8,6 +8,7 @@ import { cn } from "@/lib/utils";
 const NAV = [
   { to: "/worker", label: "Home", icon: Home, end: true },
   { to: "/worker/offers", label: "Offers", icon: Briefcase },
+  { to: "/worker/marketplace", label: "Open errands", icon: Compass },
   { to: "/worker/scheduled", label: "Scheduled", icon: CalendarClock },
   { to: "/worker/earnings", label: "Earnings", icon: IndianRupee },
   { to: "/worker/reviews", label: "Reviews", icon: Star },
@@ -18,6 +19,7 @@ const NAV = [
 const MOBILE_NAV = [
   { to: "/worker", label: "Home", icon: Home, end: true },
   { to: "/worker/offers", label: "Offers", icon: Briefcase },
+  { to: "/worker/marketplace", label: "Errands", icon: Compass },
   { to: "/worker/scheduled", label: "Scheduled", icon: CalendarClock },
   { to: "/worker/earnings", label: "Earnings", icon: IndianRupee },
   { to: "/worker/messages", label: "Chats", icon: MessageSquare },
@@ -113,7 +115,7 @@ export default function WorkerLayout() {
         </main>
       </div>
 
-      <nav className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-6 border-t border-slate-200 bg-white pb-[env(safe-area-inset-bottom)] md:hidden">
+      <nav className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-7 border-t border-slate-200 bg-white pb-[env(safe-area-inset-bottom)] md:hidden">
         {MOBILE_NAV.map((item) => (
           <NavLink
             key={item.to}

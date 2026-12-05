@@ -18,6 +18,7 @@ import { workersApi } from "@/api/workers";
 import { toast } from "@/stores/toast";
 import { wsService } from "@/services/websocket";
 import { useAuthStore } from "@/stores/auth";
+import OpenErrandsBoard from "@/components/marketplace/OpenErrandsBoard";
 
 const ACTIVE_STATUSES = [
   "ACCEPTED",
@@ -162,6 +163,8 @@ export default function WorkerDashboard() {
           under <Link to="/worker/offers" className="font-semibold underline">Offers</Link>.
         </div>
       )}
+
+      <OpenErrandsBoard compact />
 
       {/* Stats */}
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
