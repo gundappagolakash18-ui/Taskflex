@@ -6,7 +6,7 @@ import { ArrowLeft, Lock, RefreshCw, Send } from "lucide-react";
 import { cn, errorMessage, formatDateTime, timeAgo } from "@/lib/utils";
 import { Avatar, Button, Card, EmptyState, PageLoader } from "@/components/ui";
 import { conversationsApi } from "@/api/social";
-import { getAccessToken } from "@/api/client";
+import { getAccessToken, webSocketUrl } from "@/api/client";
 import { useAuthStore } from "@/stores/auth";
 import { toast } from "@/stores/toast";
 import { wsService } from "@/services/websocket";
@@ -19,8 +19,7 @@ interface ChatFrame {
 }
 
 function chatSocketUrl(taskId: string, token: string): string {
-  const protocol = window.location.protocol === "https:" ? "wss:" : "ws:";
-  return `${protocol}//${window.location.host}/ws/chat/${taskId}?token=${encodeURIComponent(token)}`;
+  return webSocketUrl(`/ws/chat/${taskId}`, token);
 }
 
 export default function Messages() {

@@ -18,6 +18,13 @@ export const STORAGE_KEYS = {
   refresh: "taskflex.refresh_token",
 } as const;
 
+const TASKFLEX_WS_ORIGIN = (import.meta.env.VITE_TASKFLEX_WS_ORIGIN as string | undefined)?.replace(/\/+$/, "");
+
+export function webSocketUrl(path: string, token: string): string {
+  const origin = TASKFLEX_WS_ORIGIN || `${window.location.protocol === "https:" ? "wss:" : "ws:"}//${window.location.host}`;
+  return `${origin}${path}?token=${encodeURIComponent(token)}`;
+}
+
 export function getAccessToken(): string | null {
   return localStorage.getItem(STORAGE_KEYS.access);
 }

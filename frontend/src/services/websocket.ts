@@ -1,5 +1,5 @@
 import type { WsEvent } from "@/types";
-import { getAccessToken } from "@/api/client";
+import { getAccessToken, webSocketUrl } from "@/api/client";
 
 type Listener = (event: WsEvent) => void;
 
@@ -21,8 +21,7 @@ class WebSocketService {
     const token = getAccessToken();
     if (!token) return;
 
-    const protocol = window.location.protocol === "https:" ? "wss:" : "ws:";
-    const url = `${protocol}//${window.location.host}/ws?token=${encodeURIComponent(token)}`;
+    const url = webSocketUrl("/ws", token);
     this.intentionallyClosed = false;
     this.socket = new WebSocket(url);
 

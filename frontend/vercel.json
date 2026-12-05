@@ -1,0 +1,21 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "rewrites": [
+    {
+      "source": "/api/:path*",
+      "destination": "https://taskflex-api.onrender.com/api/:path*"
+    },
+    {
+      "source": "/health",
+      "destination": "https://taskflex-api.onrender.com/health"
+    },
+    {
+      "source": "/uploads/:path*",
+      "destination": "https://taskflex-api.onrender.com/uploads/:path*"
+    },
+    {
+      "source": "/(.*)",
+      "destination": "/index.html"
+    }
+  ]
+}
