@@ -62,18 +62,18 @@ export default function CustomerDashboard() {
   if (tasksQuery.isLoading) return <PageLoader />;
 
   return (
-    <div className="mx-auto max-w-4xl px-4 py-6">
+    <div className="mx-auto max-w-6xl px-4 py-7 sm:px-6 lg:px-8 lg:py-8">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold text-slate-900">Hi {user?.full_name.split(" ")[0]} 👋</h1>
-          <p className="mt-0.5 text-sm text-slate-500">What errand can we take off your plate today?</p>
+          <h1 className="text-3xl font-bold tracking-tight text-slate-900">Hi {user?.full_name.split(" ")[0]} 👋</h1>
+          <p className="mt-1 text-sm text-slate-500 sm:text-base">What errand can we take off your plate today?</p>
         </div>
         <Link to="/app/new" className="btn-primary">
           <PlusCircle className="h-4 w-4" /> New errand
         </Link>
       </div>
 
-      <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-3">
+      <div className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
         <Stat label="Active tasks" value={active.length} icon={<Clock className="h-5 w-5" />} />
         <Stat label="Completed" value={completed.length} icon={<MapPin className="h-5 w-5" />} />
         <Stat label="Wallet balance" value={formatMoney(walletQuery.data?.balance ?? 0)} sub={`${walletQuery.data?.currency ?? "INR"}`} />
@@ -100,7 +100,7 @@ export default function CustomerDashboard() {
         </div>
       )}
 
-      <section className="mt-7">
+      <section className="mt-8">
         <div className="flex items-center justify-between">
           <h2 className="text-base font-semibold text-slate-900">Active errands</h2>
           <Link to="/app/tasks" className="text-sm font-medium text-primary-600 hover:underline">
@@ -121,7 +121,7 @@ export default function CustomerDashboard() {
             />
           ) : (
             active.map((task) => (
-              <Link key={task.id} to={`/app/tasks/${task.id}`} className="card block p-4 transition-shadow hover:shadow-md">
+              <Link key={task.id} to={`/app/tasks/${task.id}`} className="card card-interactive block p-5 transition-shadow hover:shadow-md">
                 <div className="flex items-start justify-between gap-3">
                   <div className="min-w-0">
                     <div className="flex items-center gap-2">

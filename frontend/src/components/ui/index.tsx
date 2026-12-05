@@ -100,9 +100,9 @@ export function PageLoader({ label = "Loading…" }: { label?: string }) {
 
 export function EmptyState({ icon, title, description, action }: { icon?: ReactNode; title: string; description?: string; action?: ReactNode }) {
   return (
-    <div className="card flex flex-col items-center justify-center border-dashed px-6 py-14 text-center">
-      {icon && <div className="mb-3 text-4xl">{icon}</div>}
-      <h3 className="text-base font-semibold text-slate-800">{title}</h3>
+    <div className="card flex min-h-64 flex-col items-center justify-center border-dashed border-slate-200/80 px-6 py-14 text-center sm:min-h-80">
+      {icon && <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-primary-50/80 text-4xl shadow-inner shadow-white">{icon}</div>}
+      <h3 className="text-lg font-semibold tracking-tight text-slate-800">{title}</h3>
       {description && <p className="mt-1 max-w-sm text-sm text-slate-500">{description}</p>}
       {action && <div className="mt-5">{action}</div>}
     </div>
@@ -147,11 +147,11 @@ export function Modal({ open, onClose, title, children, wide = false }: { open: 
 
 export function Stat({ label, value, sub, icon }: { label: string; value: string | number; sub?: string; icon?: ReactNode }) {
   return (
-    <div className="card flex items-center gap-4 p-4">
-      {icon && <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-primary-50 text-primary-600">{icon}</div>}
+    <div className="card flex min-h-[100px] items-center gap-4 p-4 sm:gap-5 sm:p-5">
+      {icon && <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-white/80 bg-gradient-to-br from-primary-50 to-blue-100/70 text-primary-600 shadow-sm">{icon}</div>}
       <div className="min-w-0">
-        <p className="truncate text-xs font-medium uppercase tracking-wide text-slate-500">{label}</p>
-        <p className="truncate text-xl font-bold text-slate-900">{value}</p>
+        <p className="truncate text-xs font-semibold uppercase tracking-wide text-slate-500">{label}</p>
+        <p className="truncate text-2xl font-bold tracking-tight text-slate-900">{value}</p>
         {sub && <p className="truncate text-xs text-slate-400">{sub}</p>}
       </div>
     </div>
