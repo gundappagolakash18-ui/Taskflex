@@ -18,10 +18,13 @@ export const STORAGE_KEYS = {
   refresh: "taskflex.refresh_token",
 } as const;
 
-const TASKFLEX_WS_ORIGIN = (import.meta.env.VITE_TASKFLEX_WS_ORIGIN as string | undefined)?.replace(/\/+$/, "");
+const TASKFLEX_WS_ORIGIN = (import.meta.env.VITE_TASKFLEX_WS_BACKEND_ORIGIN as string | undefined)?.replace(/\/+$/, "");
 
 export function webSocketUrl(path: string, token: string): string {
-  const origin = TASKFLEX_WS_ORIGIN || `${window.location.protocol === "https:" ? "wss:" : "ws:"}//${window.location.host}`;
+  const isLocal = window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1";
+  const origin = TASKFLEX_WS_ORIGIN || (isLocal
+    ? `${window.location.protocol === "https:" ? "wss:" : "ws:"}//${window.location.host}`
+    : "wss://taskflex-fjl6.onrender.com");
   return `${origin}${path}?token=${encodeURIComponent(token)}`;
 }
 

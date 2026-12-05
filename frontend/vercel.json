@@ -3,15 +3,15 @@
   "rewrites": [
     {
       "source": "/api/:path*",
-      "destination": "https://taskflex-api.onrender.com/api/:path*"
+      "destination": "https://taskflex-fjl6.onrender.com/api/:path*"
     },
     {
       "source": "/health",
-      "destination": "https://taskflex-api.onrender.com/health"
+      "destination": "https://taskflex-fjl6.onrender.com/health"
     },
     {
       "source": "/uploads/:path*",
-      "destination": "https://taskflex-api.onrender.com/uploads/:path*"
+      "destination": "https://taskflex-fjl6.onrender.com/uploads/:path*"
     },
     {
       "source": "/(.*)",
