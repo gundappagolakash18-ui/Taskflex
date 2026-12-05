@@ -9,6 +9,7 @@ from app.core.responses import success_response
 from app.models import User
 from app.schemas.auth import (
     ForgotPasswordRequest,
+    FirebaseAuthRequest,
     GoogleAuthRequest,
     LoginRequest,
     RefreshRequest,
@@ -66,6 +67,27 @@ def google_auth(payload: GoogleAuthRequest, db: Session = Depends(get_db)):
     return success_response(
         {"user": serialize_auth_user(user), "tokens": tokens, "created": created},
         message=message,
+    )
+
+
+@router.get("/firebase/config")
+def firebase_config():
+    return success_response({
+        "enabled": settings.firebase_auth_enabled,
+        "api_key": settings.firebase_api_key or None,
+        "auth_domain": settings.firebase_auth_domain or None,
+        "project_id": settings.firebase_project_id or None,
+        "app_id": settings.firebase_app_id or None,
+        "messaging_sender_id": settings.firebase_messaging_sender_id or None,
+    })
+
+
+@router.post("/firebase")
+def firebase_auth(payload: FirebaseAuthRequest, db: Session = Depends(get_db)):
+    user, tokens, created = AuthService(db).firebase_login(payload.id_token, role=payload.role.value)
+    return success_response(
+        {"user": serialize_auth_user(user), "tokens": tokens, "created": created},
+        message="Welcome to TaskFlex! Your account is ready." if created else "Signed in successfully.",
     )
 
 

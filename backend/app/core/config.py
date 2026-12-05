@@ -34,6 +34,14 @@ class Settings(BaseSettings):
     # Google sign-in — OAuth 2.0 Web Client ID from Google Cloud Console
     google_client_id: str = ""
 
+    # Firebase Authentication. Web config is public; Admin SDK credentials must
+    # be provided through Application Default Credentials or a private file.
+    firebase_api_key: str = ""
+    firebase_auth_domain: str = ""
+    firebase_project_id: str = ""
+    firebase_app_id: str = ""
+    firebase_messaging_sender_id: str = ""
+
     # AI
     ai_provider: str = "mock"
     openai_api_key: str = ""
@@ -129,6 +137,11 @@ class Settings(BaseSettings):
     @property
     def google_oauth_enabled(self) -> bool:
         return bool(self.google_client_id.strip())
+
+    @property
+    def firebase_auth_enabled(self) -> bool:
+        return all((self.firebase_api_key.strip(), self.firebase_auth_domain.strip(),
+                    self.firebase_project_id.strip(), self.firebase_app_id.strip()))
 
     @property
     def cors_origin_list(self) -> list[str]:

@@ -255,7 +255,7 @@ Everything has a sensible default for local/demo use. **Never commit real secret
 | `DEBUG` | `true` | Verbose error details in API responses |
 | `DATABASE_URL` | `sqlite:///./taskflex.db` | SQLAlchemy URL (Postgres for compose) |
 | `JWT_SECRET` / `JWT_REFRESH_SECRET` | dev placeholders | **Must be replaced in production — the app refuses to boot otherwise** |
-| `GOOGLE_CLIENT_ID` | empty | OAuth Web Client ID for "Sign in with Google" ([docs/google-oauth-setup.md](docs/google-oauth-setup.md)); empty hides the buttons |
+| `FIREBASE_API_KEY`, `FIREBASE_AUTH_DOMAIN`, `FIREBASE_PROJECT_ID`, `FIREBASE_APP_ID` | empty | Firebase Web app config for Google SSO; empty hides Firebase sign-in |
 | `ACCESS_TOKEN_EXPIRE_MINUTES` | `30` | Access token TTL |
 | `REFRESH_TOKEN_EXPIRE_DAYS` | `14` | Refresh token TTL |
 | `AI_PROVIDER` | `mock` | `openai` \| `anthropic` \| `mock` |
@@ -415,4 +415,4 @@ the Blueprint in **[RENDER.md](RENDER.md)**.
 - [docs/api.md](docs/api.md) — complete endpoint reference
 - [docs/database.md](docs/database.md) — schema, relationships, indexes
 - [docs/ai.md](docs/ai.md) — provider abstraction, prompt design, validation gates
-- [docs/google-oauth-setup.md](docs/google-oauth-setup.md) — enable "Sign in with Google"
+- [docs/firebase-auth-setup.md](docs/firebase-auth-setup.md) — enable Firebase Authentication and Google SSO

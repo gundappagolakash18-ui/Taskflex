@@ -22,6 +22,10 @@ export const useAuthStore = create<AuthState>()(
       logout: () => {
         clearTokens();
         set({ user: null });
+        // End the Firebase browser session too, so account switching is explicit.
+        void import("firebase/auth").then(({ getAuth, signOut }) => {
+          if (getAuth().app) return signOut(getAuth());
+        }).catch(() => undefined);
       },
     }),
     {

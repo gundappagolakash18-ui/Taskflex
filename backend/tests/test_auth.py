@@ -435,6 +435,110 @@ def test_google_config_reflects_client_id(client, monkeypatch):
     assert body["client_id"] == "abc.apps.googleusercontent.com"
 
 
+# ---------- Firebase Google SSO ----------
+
+FIREBASE_CLAIMS = {
+    "uid": "firebase-uid-123",
+    "email": "firebase-user@test.dev",
+    "email_verified": True,
+    "name": "Firebase User",
+    "picture": "https://example.test/avatar.jpg",
+}
+
+
+def _fake_firebase_verifier(monkeypatch, claims=None):
+    import app.services.auth_service as auth_module
+
+    monkeypatch.setattr(auth_module, "verify_firebase_id_token", lambda token: dict(claims or FIREBASE_CLAIMS))
+
+
+def test_firebase_login_creates_worker_account_and_taskflex_session(client, monkeypatch):
+    _fake_firebase_verifier(monkeypatch)
+    resp = client.post(
+        "/api/v1/auth/firebase",
+        json={"id_token": "f" * 40, "role": "WORKER"},
+    )
+    assert resp.status_code == 200
+    data = resp.json()["data"]
+    assert data["created"] is True
+    assert data["user"]["email"] == "firebase-user@test.dev"
+    assert data["user"]["role"] == "WORKER"
+    assert data["user"]["is_email_verified"] is True
+    assert data["tokens"]["access_token"]
+    me = client.get(
+        "/api/v1/auth/me", headers={"Authorization": f"Bearer {data['tokens']['access_token']}"}
+    )
+    assert me.status_code == 200
+
+
+def test_firebase_login_links_existing_account_without_changing_role(client, monkeypatch, db):
+    from tests.conftest import make_user
+
+    existing = make_user(db, "CUSTOMER", email="firebase-user@test.dev", is_verified=False)
+    existing.is_email_verified = False
+    db.commit()
+    _fake_firebase_verifier(monkeypatch)
+    resp = client.post(
+        "/api/v1/auth/firebase",
+        json={"id_token": "f" * 40, "role": "WORKER"},
+    )
+    assert resp.status_code == 200
+    data = resp.json()["data"]
+    assert data["created"] is False
+    assert data["user"]["id"] == existing.id
+    assert data["user"]["role"] == "CUSTOMER"
+    assert data["user"]["is_email_verified"] is True
+
+
+def test_firebase_config_reflects_public_web_settings(client, monkeypatch):
+    settings = __import__("app.api.routes.auth", fromlist=["settings"]).settings
+    monkeypatch.setattr(settings, "firebase_api_key", "public-key")
+    monkeypatch.setattr(settings, "firebase_auth_domain", "taskflex.firebaseapp.com")
+    monkeypatch.setattr(settings, "firebase_project_id", "taskflex")
+    monkeypatch.setattr(settings, "firebase_app_id", "1:123:web:abc")
+    resp = client.get("/api/v1/auth/firebase/config")
+    assert resp.status_code == 200
+    data = resp.json()["data"]
+    assert data["enabled"] is True
+    assert data["api_key"] == "public-key"
+    assert "credentials" not in data
+
+
+def test_firebase_token_verifier_checks_project_issuer_and_verified_email(monkeypatch):
+    from datetime import datetime, timezone
+
+    from app.core import firebase_auth
+    from app.core.exceptions import UnauthorizedException
+
+    monkeypatch.setattr(firebase_auth.settings, "firebase_api_key", "key")
+    monkeypatch.setattr(firebase_auth.settings, "firebase_auth_domain", "taskflex.firebaseapp.com")
+    monkeypatch.setattr(firebase_auth.settings, "firebase_project_id", "taskflex-be293")
+    monkeypatch.setattr(firebase_auth.settings, "firebase_app_id", "1:123:web:abc")
+    claims = {
+        "sub": "firebase-uid",
+        "email": "user@test.dev",
+        "email_verified": True,
+        "iss": "https://securetoken.google.com/taskflex-be293",
+        "auth_time": datetime.now(timezone.utc).timestamp(),
+    }
+
+    def verify(token, request, audience):
+        assert token == "token"
+        assert audience == "taskflex-be293"
+        return dict(claims)
+
+    monkeypatch.setattr(firebase_auth.google_id_token, "verify_firebase_token", verify)
+    assert firebase_auth.verify_firebase_id_token("token")["sub"] == "firebase-uid"
+
+    claims["email_verified"] = False
+    try:
+        firebase_auth.verify_firebase_id_token("token")
+    except UnauthorizedException:
+        pass
+    else:
+        raise AssertionError("unverified Firebase emails must be rejected")
+
+
 # ---------- SendGrid email provider ----------
 
 from app.notifications import channels as _channels

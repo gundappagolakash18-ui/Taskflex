@@ -9,7 +9,7 @@ import { useAuthStore } from "@/stores/auth";
 import { toast } from "@/stores/toast";
 import { errorMessage } from "@/lib/utils";
 import { Button, Card, Field, Input } from "@/components/ui";
-import GoogleSignInButton from "@/components/GoogleSignInButton";
+import FirebaseGoogleSignInButton from "@/components/FirebaseGoogleSignInButton";
 
 const schema = z.object({
   identifier: z
@@ -67,7 +67,7 @@ export default function Login() {
   async function handleGoogle(credential: string) {
     setServerError(null);
     try {
-      const result = await authApi.googleAuth(credential);
+      const result = await authApi.firebaseAuth(credential);
       setAuth(result.user, result.tokens.access_token, result.tokens.refresh_token);
       toast.success(`Welcome back, ${result.user.full_name.split(" ")[0]}!`);
       if (from) navigate(from, { replace: true });
@@ -123,7 +123,7 @@ export default function Login() {
             </Button>
           </form>
 
-          <GoogleSignInButton text="signin_with" onCredential={handleGoogle} />
+          <FirebaseGoogleSignInButton text="signin_with" onCredential={handleGoogle} />
 
           <div className="mt-4 flex items-center justify-between text-sm">
             <Link to="/forgot-password" className="font-medium text-primary-600 hover:underline">

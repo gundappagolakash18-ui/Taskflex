@@ -15,6 +15,7 @@ from app.core.exceptions import (
     UnauthorizedException,
 )
 from app.core.google_oauth import verify_google_id_token
+from app.core.firebase_auth import verify_firebase_id_token
 from app.core.logging import get_logger
 from app.core.security import (
     create_access_token,
@@ -258,6 +259,51 @@ class AuthService:
         }
 
     # ---------- google sign-in ----------
+
+    def firebase_login(self, id_token: str, role: str = "CUSTOMER") -> tuple[User, dict, bool]:
+        """Verify Firebase identity and resolve it to a TaskFlex account."""
+        if role not in (UserRole_CUSTOMER, UserRole_WORKER):
+            raise AppException("Please choose customer or worker.", code=ErrorCode.VALIDATION_ERROR)
+
+        claims = verify_firebase_id_token(id_token)
+        email = str(claims["email"]).strip().lower()
+        user = self.users.get_by_email(email)
+        created = user is None
+        if created:
+            full_name = str(claims.get("name") or "").strip() or email.split("@", 1)[0]
+            user = self.users.create(
+                email=email,
+                phone=None,
+                password_hash=None,
+                full_name=full_name[:120],
+                role=role,
+                avatar_url=claims.get("picture") or None,
+                is_email_verified=True,
+            )
+            self.users.create_customer_profile(user.id)
+            self.users.create_wallet(user.id)
+            if role == UserRole_WORKER:
+                self.users.create_worker_profile(user.id)
+            self.audit.log(user_id=user.id, action="user_registered_firebase", entity_type="user", entity_id=user.id)
+        elif not user.is_active:
+            raise AppException("This account has been disabled.", code=ErrorCode.ACCOUNT_DISABLED, status_code=403)
+        else:
+            # Firebase only reaches this branch with a verified email claim.
+            if not user.is_email_verified:
+                user.is_email_verified = True
+            if claims.get("picture") and not user.avatar_url:
+                user.avatar_url = str(claims["picture"])[:500]
+            self.db.flush()
+
+        self.users.touch_last_login(user)
+        self.audit.log(
+            user_id=user.id,
+            action="login_firebase",
+            entity_type="user",
+            entity_id=user.id,
+            metadata_json={"new_account": created},
+        )
+        return user, self._token_pair(user), created
 
     def google_login(self, credential: str, role: str = "CUSTOMER") -> tuple[User, dict, bool]:
         """Verify a Google id_token, then sign in or auto-create the account.

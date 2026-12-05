@@ -44,4 +44,17 @@ export const authApi = {
         role ? { credential, role } : { credential }
       )
       .then((r) => r.data),
+
+  firebaseConfig: () =>
+    api.get<{
+      enabled: boolean;
+      api_key: string | null;
+      auth_domain: string | null;
+      project_id: string | null;
+      app_id: string | null;
+      messaging_sender_id: string | null;
+    }>("/auth/firebase/config").then((r) => r.data),
+
+  firebaseAuth: (id_token: string, role?: "CUSTOMER" | "WORKER") =>
+    api.post<AuthResponse & { created: boolean }>("/auth/firebase", { id_token, role }).then((r) => r.data),
 };

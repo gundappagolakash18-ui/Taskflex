@@ -35,6 +35,11 @@ services:
       JWT_SECRET: change-me-access-secret-not-for-production
       JWT_REFRESH_SECRET: change-me-refresh-secret-not-for-production
       CORS_ORIGINS: http://localhost:5173,http://localhost:3000
+      FIREBASE_API_KEY: ${FIREBASE_API_KEY:-}
+      FIREBASE_AUTH_DOMAIN: ${FIREBASE_AUTH_DOMAIN:-}
+      FIREBASE_PROJECT_ID: ${FIREBASE_PROJECT_ID:-}
+      FIREBASE_APP_ID: ${FIREBASE_APP_ID:-}
+      FIREBASE_MESSAGING_SENDER_ID: ${FIREBASE_MESSAGING_SENDER_ID:-}
       AI_PROVIDER: mock
       PAYMENT_PROVIDER: mock
       REDIS_URL: redis://redis:6379/0

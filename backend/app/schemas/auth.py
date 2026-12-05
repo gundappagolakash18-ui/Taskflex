@@ -69,6 +69,11 @@ class GoogleAuthRequest(BaseModel):
     role: UserRole = UserRole.CUSTOMER
 
 
+class FirebaseAuthRequest(BaseModel):
+    id_token: str = Field(min_length=20, max_length=8192)
+    role: UserRole = UserRole.CUSTOMER
+
+
 class TokenPair(BaseModel):
     access_token: str
     refresh_token: str

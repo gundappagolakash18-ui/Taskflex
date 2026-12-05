@@ -10,7 +10,7 @@ import { toast } from "@/stores/toast";
 import { errorMessage } from "@/lib/utils";
 import { Button, Card, Field, Input } from "@/components/ui";
 import { cn } from "@/lib/utils";
-import GoogleSignInButton from "@/components/GoogleSignInButton";
+import FirebaseGoogleSignInButton from "@/components/FirebaseGoogleSignInButton";
 
 const schema = z.object({
   role: z.enum(["CUSTOMER", "WORKER"]),
@@ -81,7 +81,7 @@ export default function Register() {
   async function handleGoogle(credential: string) {
     setServerError(null);
     try {
-      const result = await authApi.googleAuth(credential, role);
+      const result = await authApi.firebaseAuth(credential, role);
       setAuth(result.user, result.tokens.access_token, result.tokens.refresh_token);
       toast.success(`Welcome to TaskFlex, ${result.user.full_name.split(" ")[0]}!`);
       if (result.user.role === "WORKER") navigate("/worker", { replace: true });
@@ -165,7 +165,7 @@ export default function Register() {
             </Button>
           </form>
 
-          <GoogleSignInButton text="signup_with" onCredential={handleGoogle} />
+          <FirebaseGoogleSignInButton text="signup_with" onCredential={handleGoogle} />
 
           <p className="mt-4 text-center text-sm text-slate-500">
             Already have an account?{" "}

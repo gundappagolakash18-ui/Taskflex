@@ -81,6 +81,18 @@ services:
         value: https://taskflex-web.onrender.com
       - key: GOOGLE_CLIENT_ID
         sync: false
+      # Firebase Google SSO public web configuration. Set these from Firebase
+      # Project settings after creating the Web app and enabling Google Auth.
+      - key: FIREBASE_API_KEY
+        sync: false
+      - key: FIREBASE_AUTH_DOMAIN
+        sync: false
+      - key: FIREBASE_PROJECT_ID
+        sync: false
+      - key: FIREBASE_APP_ID
+        sync: false
+      - key: FIREBASE_MESSAGING_SENDER_ID
+        sync: false
 
       - key: AI_PROVIDER
         value: mock
