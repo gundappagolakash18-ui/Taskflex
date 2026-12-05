@@ -141,6 +141,9 @@ export const tasksApi = {
   claimReservation: (taskId: string) =>
     api.post<{ task: Task }>(`/tasks/${taskId}/claim-reservation`).then((r) => r.data.task),
 
+  claimOpenErrand: (taskId: string) =>
+    api.post<{ task: Task }>(`/tasks/${taskId}/claim-open`).then((r) => r.data.task),
+
   confirmReadiness: (taskId: string) =>
     api.post<{ task: Task }>(`/tasks/${taskId}/confirm-readiness`, {}).then((r) => r.data.task),
 

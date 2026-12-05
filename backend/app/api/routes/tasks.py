@@ -213,6 +213,22 @@ def get_task(
     return success_response({"task": data})
 
 
+@router.post("/{task_id}/claim-open")
+def claim_open_errand(
+    task_id: str,
+    user: User = Depends(require_worker),
+    db: Session = Depends(get_db),
+):
+    """A verified worker accepts a released task from the open errands board."""
+    service = TaskService(db)
+    task = service.get_task_or_404(task_id)
+    task = service.claim_open_errand(task, user)
+    return success_response(
+        {"task": serialize_task(task, viewer=user)},
+        message="Errand accepted — you're now the assigned runner.",
+    )
+
+
 @router.get("/{task_id}/tracking")
 async def get_task_tracking(
     task_id: str,

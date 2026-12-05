@@ -1,22 +1,40 @@
 import { useState } from "react";
-import { useQuery } from "@tanstack/react-query";
-import { Link } from "react-router-dom";
-import { Clock, MapPin, RotateCcw, Send } from "lucide-react";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { Link, useNavigate } from "react-router-dom";
+import { Check, Clock, MapPin, RotateCcw, Send } from "lucide-react";
 
 import { workersApi } from "@/api/workers";
+import { tasksApi } from "@/api/tasks";
 import BidComposer from "@/components/marketplace/BidComposer";
 import { Badge, Button, Card, EmptyState } from "@/components/ui";
 import { TASK_TYPE_ICONS, TASK_TYPE_LABELS } from "@/lib/constants";
 import { errorMessage, formatMoney } from "@/lib/utils";
+import { toast } from "@/stores/toast";
 import type { OpenErrand } from "@/types";
 
 export default function OpenErrandsBoard({ compact = false }: { compact?: boolean }) {
+  const navigate = useNavigate();
+  const queryClient = useQueryClient();
   const [selected, setSelected] = useState<OpenErrand | null>(null);
   const query = useQuery({
     queryKey: ["worker-open-errands"],
     queryFn: () => workersApi.openErrands(),
     refetchInterval: 15_000,
     refetchOnWindowFocus: true,
+  });
+  const claimMutation = useMutation({
+    mutationFn: (taskId: string) => tasksApi.claimOpenErrand(taskId),
+    onSuccess: (task) => {
+      toast.success("Errand accepted — you're now the assigned runner.");
+      void queryClient.invalidateQueries({ queryKey: ["worker-open-errands"] });
+      void queryClient.invalidateQueries({ queryKey: ["worker-offers"] });
+      void queryClient.invalidateQueries({ queryKey: ["tasks"] });
+      navigate(`/worker/tasks/${task.id}`);
+    },
+    onError: (error) => {
+      toast.error(errorMessage(error));
+      void queryClient.invalidateQueries({ queryKey: ["worker-open-errands"] });
+    },
   });
 
   if (query.isLoading) {
@@ -81,13 +99,24 @@ export default function OpenErrandsBoard({ compact = false }: { compact?: boolea
                 {errand.is_round_trip && <Badge className="bg-teal-50 text-teal-700"><RotateCcw className="h-3 w-3" aria-hidden /> Round trip</Badge>}
               </div>
 
-              <Button
-                className="w-full"
-                disabled={Math.floor(errand.budget * 1.5) < Math.ceil(errand.budget + 10)}
-                onClick={() => setSelected(errand)}
-              >
-                <Send className="h-4 w-4" aria-hidden /> Send counter-offer
-              </Button>
+              <div className="grid grid-cols-2 gap-2">
+                <Button
+                  className="w-full"
+                  loading={claimMutation.isPending && claimMutation.variables === errand.id}
+                  disabled={claimMutation.isPending}
+                  onClick={() => claimMutation.mutate(errand.id)}
+                >
+                  <Check className="h-4 w-4" aria-hidden /> Accept errand
+                </Button>
+                <Button
+                  variant="secondary"
+                  className="w-full"
+                  disabled={Math.floor(errand.budget * 1.5) < Math.ceil(errand.budget + 10)}
+                  onClick={() => setSelected(errand)}
+                >
+                  <Send className="h-4 w-4" aria-hidden /> Counter-offer
+                </Button>
+              </div>
               {Math.floor(errand.budget * 1.5) < Math.ceil(errand.budget + 10) && (
                 <p className="text-center text-xs text-slate-500">This errand's budget is too small for a counter-offer.</p>
               )}

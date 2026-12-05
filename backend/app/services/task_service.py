@@ -518,6 +518,37 @@ class TaskService:
             dispatch_engine.release_lock(task.id)
             raise
 
+    def claim_open_errand(self, task: Task, worker_user: User) -> Task:
+        """Claim a paid, unassigned live errand from the public worker board.
+
+        Create a short-lived offer and run it through the same atomic assignment
+        path as matched offers so locks, task history, notifications, and
+        tracking all stay consistent.
+        """
+        profile = self.workers.get_worker_profile(worker_user.id)
+        if profile is None or not profile.is_verified:
+            raise ForbiddenException("Only verified workers can accept open errands.")
+        if task.status not in (TaskStatus.SEARCHING_WORKER.value, TaskStatus.OFFERED.value):
+            raise ConflictException("This errand is no longer available.")
+        if task.is_scheduled or task.assigned_worker_id is not None:
+            raise ConflictException("This errand is no longer available.")
+        if not self.payments_secured(task):
+            raise ConflictException("The customer must secure payment before this errand can be accepted.")
+        if task.customer_id in self._blacklisted_customer_ids(worker_user.id):
+            raise ForbiddenException("This customer has blocked you from their errands.")
+
+        offer = TaskOffer(
+            task_id=task.id,
+            worker_id=worker_user.id,
+            status="PENDING",
+            match_score=0.0,
+            match_breakdown='{"source":"open_errands_board"}',
+            expires_at=datetime.now(timezone.utc) + timedelta(seconds=30),
+        )
+        self.db.add(offer)
+        self.db.flush()
+        return self.accept_offer(offer, worker_user)
+
     def _accept_locked(self, offer: TaskOffer, task: Task, worker_user: User) -> Task:
         profile = self.workers.get_worker_profile(worker_user.id)
         if profile is None:
