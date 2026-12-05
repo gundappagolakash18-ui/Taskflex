@@ -8,6 +8,10 @@
   }
   body {
     @apply bg-slate-50 text-slate-900;
+    background-image:
+      radial-gradient(ellipse at 8% 0%, rgb(191 219 254 / 0.34), transparent 30rem),
+      radial-gradient(ellipse at 92% 12%, rgb(196 181 253 / 0.2), transparent 27rem);
+    background-attachment: fixed;
   }
 }
 
@@ -38,11 +42,43 @@
     @apply mb-1.5 block text-sm font-medium text-slate-700;
   }
   .card {
-    @apply rounded-xl border border-slate-200 bg-white shadow-sm;
+    @apply rounded-2xl border border-white/80 bg-white/75 shadow-[0_8px_32px_rgba(15,23,42,0.06)];
+    -webkit-backdrop-filter: blur(18px) saturate(1.15);
+    backdrop-filter: blur(18px) saturate(1.15);
+    transition: border-color 180ms ease, box-shadow 180ms ease, transform 180ms ease;
+  }
+  .tf-glass-surface {
+    border: 1px solid rgb(255 255 255 / 0.5);
+    background: linear-gradient(135deg, rgb(255 255 255 / 0.76), rgb(255 255 255 / 0.3));
+    box-shadow: 0 24px 80px rgb(15 23 42 / 0.18), inset 0 1px 0 rgb(255 255 255 / 0.76);
+    -webkit-backdrop-filter: blur(26px) saturate(1.35);
+    backdrop-filter: blur(26px) saturate(1.35);
+  }
+  .tf-orbital-glow {
+    background: radial-gradient(circle, rgb(99 102 241 / 0.2), transparent 68%);
+    filter: blur(12px);
+    animation: tf-orbit 12s ease-in-out infinite alternate;
+  }
+  .tf-enter {
+    animation: tf-enter 650ms cubic-bezier(.2,.8,.2,1) both;
   }
   .skeleton {
     @apply animate-pulse rounded-md bg-slate-200;
   }
+}
+
+@keyframes tf-enter {
+  from { opacity: 0; transform: translateY(16px) scale(.99); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes tf-orbit {
+  from { transform: translate3d(-4%, 0, 0) scale(.94); }
+  to { transform: translate3d(5%, -5%, 0) scale(1.08); }
+}
+
+@media (hover: hover) {
+  .card:hover { border-color: rgb(147 197 253 / 0.75); box-shadow: 0 14px 38px rgb(15 23 42 / 0.1); }
 }
 
 @keyframes tf-confetti-fall {
@@ -66,6 +102,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; scroll-behavior: auto !important; transition-duration: .01ms !important; }
   .tf-confetti {
     display: none;
   }

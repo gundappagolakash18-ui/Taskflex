@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link } from "react-router-dom";
-import { CalendarClock, ChevronRight, Crown, Moon, Star, Sun, Zap } from "lucide-react";
+import { CalendarClock, ChevronRight, Compass, Crown, Moon, Star, Sun, Zap } from "lucide-react";
 
 import {
   TASK_STATUS_LABELS,
@@ -80,8 +80,11 @@ export default function WorkerDashboard() {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="text-xl font-bold text-slate-900">Namaste, {user?.full_name.split(" ")[0]} 👋</h1>
-          <p className="mt-0.5 text-sm text-slate-500">Here's your runner cockpit for today.</p>
+          <p className="mt-0.5 text-sm text-slate-500">Find a nearby errand, accept it, and follow the steps right here.</p>
         </div>
+        <Link to="/worker/marketplace" className="btn-primary px-5 py-3 shadow-lg shadow-primary-600/20">
+          <Compass className="h-4 w-4" aria-hidden /> Find an errand
+        </Link>
       </div>
 
       {/* Online toggle */}
