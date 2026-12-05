@@ -61,7 +61,7 @@ export default function FirebaseGoogleSignInButton({ text = "signin_with", onCre
         type="button"
         disabled={busy}
         onClick={signIn}
-        className="flex w-full items-center justify-center gap-2 rounded-full border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 shadow-sm hover:bg-slate-50 disabled:opacity-60"
+        className="btn-secondary w-full"
       >
         <span aria-hidden="true" className="text-base font-bold text-blue-600">G</span>
         {busy ? "Connecting…" : text === "signup_with" ? "Sign up with Google" : "Sign in with Google"}

@@ -100,7 +100,7 @@ export function PageLoader({ label = "Loading…" }: { label?: string }) {
 
 export function EmptyState({ icon, title, description, action }: { icon?: ReactNode; title: string; description?: string; action?: ReactNode }) {
   return (
-    <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-slate-300 bg-white px-6 py-14 text-center">
+    <div className="card flex flex-col items-center justify-center border-dashed px-6 py-14 text-center">
       {icon && <div className="mb-3 text-4xl">{icon}</div>}
       <h3 className="text-base font-semibold text-slate-800">{title}</h3>
       {description && <p className="mt-1 max-w-sm text-sm text-slate-500">{description}</p>}
@@ -130,9 +130,9 @@ export function Avatar({ name, url, size = "md" }: { name: string | null | undef
 export function Modal({ open, onClose, title, children, wide = false }: { open: boolean; onClose: () => void; title: string; children: ReactNode; wide?: boolean }) {
   if (!open) return null;
   return (
-    <div className="fixed inset-0 z-50 flex items-end justify-center bg-slate-900/50 p-0 sm:items-center sm:p-4" role="dialog" aria-modal="true" aria-label={title}>
+    <div className="fixed inset-0 z-50 flex items-end justify-center bg-slate-950/55 p-0 backdrop-blur-sm sm:items-center sm:p-4" role="dialog" aria-modal="true" aria-label={title}>
       <div className="absolute inset-0" onClick={onClose} aria-hidden />
-      <div className={cn("relative max-h-[92vh] w-full overflow-y-auto rounded-t-2xl bg-white p-5 shadow-xl sm:rounded-2xl animate-slide-up", wide ? "sm:max-w-2xl" : "sm:max-w-md")}>
+      <div className={cn("tf-glass-surface relative max-h-[92vh] w-full overflow-y-auto rounded-t-2xl p-5 shadow-2xl sm:rounded-2xl animate-slide-up", wide ? "sm:max-w-2xl" : "sm:max-w-md")}>
         <div className="mb-4 flex items-center justify-between">
           <h2 className="text-lg font-semibold text-slate-900">{title}</h2>
           <button onClick={onClose} className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-600" aria-label="Close">

@@ -51,7 +51,7 @@ export default function ResetPassword() {
   }
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-slate-50 px-4 py-10">
+    <div className="tf-auth-shell flex min-h-screen items-center justify-center px-4 py-10">
       <div className="w-full max-w-md">
         <Card className="p-6">
           <h1 className="text-xl font-bold text-slate-900">Choose a new password</h1>

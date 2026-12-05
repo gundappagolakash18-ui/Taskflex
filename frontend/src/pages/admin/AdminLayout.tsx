@@ -66,12 +66,12 @@ export default function AdminLayout() {
   }, []);
 
   return (
-    <div className="min-h-screen bg-slate-100">
+    <div className="min-h-screen bg-transparent">
       <div className="mx-auto flex max-w-7xl">
-        <aside className="sticky top-0 hidden h-screen w-64 shrink-0 flex-col border-r border-slate-800 bg-slate-900 px-4 py-6 lg:flex">
+        <aside className="tf-sidebar sticky top-0 hidden h-screen w-64 shrink-0 flex-col border-r px-4 py-6 lg:flex">
           <div className="px-2">
-            <span className="text-lg font-extrabold tracking-tight text-white">
-              Task<span className="text-primary-400">Flex</span>
+            <span className="text-lg font-extrabold tracking-tight text-slate-900">
+              Task<span className="text-primary-600">Flex</span>
             </span>
             <p className="mt-0.5 text-xs font-medium uppercase tracking-wider text-slate-500">Admin console</p>
           </div>
@@ -83,10 +83,10 @@ export default function AdminLayout() {
                 end={item.end}
                 className={({ isActive }) =>
                   cn(
-                    "flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors",
+                    "tf-nav-link flex items-center gap-3 px-3 py-2.5 text-sm font-medium",
                     isActive
-                      ? "bg-slate-800 text-white"
-                      : "text-slate-400 hover:bg-slate-800/60 hover:text-slate-100"
+                      ? "bg-primary-600 text-white"
+                      : "text-slate-600"
                   )
                 }
               >
@@ -95,11 +95,11 @@ export default function AdminLayout() {
               </NavLink>
             ))}
           </nav>
-          <div className="shrink-0 border-t border-slate-800 pt-4">
+          <div className="shrink-0 border-t border-slate-200 pt-4">
             <div className="flex items-center gap-2.5 rounded-lg px-2 py-2">
               <Avatar name={user?.full_name} url={user?.avatar_url} size="sm" />
               <div className="min-w-0 flex-1">
-                <p className="truncate text-sm font-semibold text-slate-100">{user?.full_name}</p>
+                <p className="truncate text-sm font-semibold text-slate-800">{user?.full_name}</p>
                 <p className="truncate text-xs text-slate-500">{user?.email}</p>
               </div>
             </div>
@@ -108,7 +108,7 @@ export default function AdminLayout() {
                 logout();
                 navigate("/login");
               }}
-              className="mt-2 w-full rounded-lg px-3 py-2 text-left text-sm font-medium text-slate-400 hover:bg-slate-800 hover:text-slate-200"
+              className="mt-2 w-full rounded-xl px-3 py-2 text-left text-sm font-medium text-slate-600 transition hover:bg-slate-100 hover:text-slate-900"
             >
               Sign out
             </button>
@@ -116,12 +116,12 @@ export default function AdminLayout() {
         </aside>
 
         <main className="min-h-screen flex-1">
-          <header className="flex items-center justify-between border-b border-slate-200 bg-white px-5 py-3">
+          <header className="tf-mobile-nav sticky top-0 z-30 flex items-center justify-between border-b px-5 py-3">
             <div className="flex items-center gap-2 lg:hidden">
               <span className="text-lg font-extrabold text-slate-900">
                 Task<span className="text-primary-600">Flex</span>
               </span>
-              <span className="rounded bg-slate-900 px-1.5 py-0.5 text-[10px] font-bold uppercase text-white">
+              <span className="rounded-lg bg-primary-50 px-2 py-1 text-[10px] font-bold uppercase text-primary-700">
                 admin
               </span>
             </div>
@@ -133,7 +133,7 @@ export default function AdminLayout() {
               <select
                 value={currentSection}
                 onChange={(e) => navigate(e.target.value)}
-                className="rounded-lg border border-slate-300 bg-white px-2 py-1.5 text-sm lg:hidden"
+                className="input min-h-10 w-auto py-1.5 lg:hidden"
                 aria-label="Admin section"
               >
                 {NAV.map((n) => (
@@ -148,7 +148,7 @@ export default function AdminLayout() {
                   logout();
                   navigate("/login");
                 }}
-                className="flex items-center gap-1.5 rounded-lg border border-slate-200 px-2.5 py-1.5 text-sm font-medium text-slate-600 transition hover:bg-slate-100 hover:text-slate-900"
+                className="btn-secondary min-h-10 rounded-xl px-3 py-1.5"
               >
                 <LogOut className="h-4 w-4" aria-hidden />
                 <span className="hidden sm:inline">Sign out</span>

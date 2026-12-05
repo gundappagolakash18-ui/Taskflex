@@ -33,9 +33,9 @@ export default function WorkerLayout() {
   const navigate = useNavigate();
 
   return (
-    <div className="min-h-screen bg-slate-50">
+    <div className="min-h-screen bg-transparent">
       <div className="mx-auto flex max-w-6xl">
-        <aside className="sticky top-0 hidden h-screen w-60 shrink-0 flex-col border-r border-slate-200 bg-white px-3 py-5 md:flex">
+        <aside className="tf-sidebar sticky top-0 hidden h-screen w-60 shrink-0 flex-col border-r px-3 py-5 md:flex">
           <div className="px-2">
             <span className="text-lg font-extrabold tracking-tight text-slate-900">
               Task<span className="text-primary-600">Flex</span>
@@ -52,8 +52,8 @@ export default function WorkerLayout() {
                 end={item.end}
                 className={({ isActive }) =>
                   cn(
-                    "flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors",
-                    isActive ? "bg-primary-50 text-primary-700" : "text-slate-600 hover:bg-slate-100"
+                    "tf-nav-link flex items-center gap-3 px-3 py-2.5 text-sm font-medium",
+                    isActive ? "bg-primary-50 text-primary-700" : "text-slate-600"
                   )
                 }
               >
@@ -94,7 +94,7 @@ export default function WorkerLayout() {
         </aside>
 
         <main className="min-h-screen flex-1 pb-20 md:pb-6">
-          <header className="sticky top-0 z-30 flex items-center justify-between border-b border-slate-200 bg-white/90 px-4 py-3 backdrop-blur md:hidden">
+          <header className="tf-mobile-nav sticky top-0 z-30 flex items-center justify-between border-b px-4 py-3 backdrop-blur md:hidden">
             <span className="text-lg font-extrabold text-slate-900">
               Task<span className="text-primary-600">Flex</span>
             </span>
@@ -115,7 +115,7 @@ export default function WorkerLayout() {
         </main>
       </div>
 
-      <nav className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-7 border-t border-slate-200 bg-white pb-[env(safe-area-inset-bottom)] md:hidden">
+      <nav className="tf-mobile-nav fixed inset-x-0 bottom-0 z-40 flex overflow-x-auto border-t pb-[env(safe-area-inset-bottom)] md:hidden">
         {MOBILE_NAV.map((item) => (
           <NavLink
             key={item.to}
@@ -123,7 +123,7 @@ export default function WorkerLayout() {
             end={item.end}
             className={({ isActive }) =>
               cn(
-                "flex flex-col items-center gap-0.5 py-2.5 text-[10px] font-medium",
+                "tf-nav-link min-w-[62px] flex flex-1 flex-col items-center gap-0.5 py-2.5 text-[10px] font-semibold",
                 isActive ? "text-primary-600" : "text-slate-500"
               )
             }
