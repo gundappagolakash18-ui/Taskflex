@@ -29,7 +29,8 @@
     @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold
       transition duration-200 ease-out disabled:pointer-events-none disabled:opacity-50;
     position: relative;
-    overflow: hidden;
+    -webkit-backdrop-filter: blur(12px) saturate(1.2);
+    backdrop-filter: blur(12px) saturate(1.2);
   }
   .btn-primary {
     @apply btn bg-gradient-to-br from-primary-600 to-primary-700 text-white shadow-md shadow-primary-700/20 hover:-translate-y-0.5 hover:from-primary-500 hover:to-primary-700 hover:shadow-lg hover:shadow-primary-700/25 active:translate-y-0;
@@ -61,7 +62,6 @@
   .card-interactive {
     position: relative;
     isolation: isolate;
-    overflow: hidden;
   }
   .card-interactive::after {
     position: absolute;
@@ -130,6 +130,21 @@
     @apply rounded-2xl border border-white/80 bg-white/55 shadow-sm;
     -webkit-backdrop-filter: blur(16px) saturate(1.2);
     backdrop-filter: blur(16px) saturate(1.2);
+  }
+  .tf-liquid-scene {
+    position: absolute;
+    z-index: 0;
+    inset: 0;
+    border-radius: inherit;
+    background:
+      radial-gradient(ellipse at 10% 0%, rgb(191 219 254 / 0.62), transparent 65%),
+      radial-gradient(ellipse at 92% 100%, rgb(221 214 254 / 0.44), transparent 60%),
+      linear-gradient(135deg, rgb(255 255 255 / 0.44), rgb(226 236 255 / 0.24));
+    pointer-events: none;
+  }
+  .tf-glass-toast {
+    -webkit-backdrop-filter: blur(18px) saturate(1.25);
+    backdrop-filter: blur(18px) saturate(1.25);
   }
 }
 

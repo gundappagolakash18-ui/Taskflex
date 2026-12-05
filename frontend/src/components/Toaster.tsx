@@ -11,7 +11,7 @@ export function Toaster() {
           key={t.id}
           onClick={() => dismiss(t.id)}
           className={cn(
-            "pointer-events-auto flex w-full max-w-md items-start gap-2.5 rounded-xl px-4 py-3 text-left text-sm shadow-lg animate-slide-up",
+            "tf-glass-toast pointer-events-auto flex w-full max-w-md items-start gap-2.5 rounded-xl px-4 py-3 text-left text-sm shadow-lg animate-slide-up",
             t.kind === "success" && "bg-emerald-600 text-white",
             t.kind === "error" && "bg-red-600 text-white",
             t.kind === "info" && "bg-slate-900 text-white"

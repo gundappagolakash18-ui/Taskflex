@@ -2,6 +2,7 @@ import { lazy, Suspense } from "react";
 import { Route, Routes } from "react-router-dom";
 import { AppSuspenseFallback, GuestOnly, HomeRedirect, RequireRole } from "@/components/routing";
 import { PageLoader } from "@/components/ui";
+import { LiquidGlassRuntime } from "@/components/ui/LiquidGlassSystem";
 
 // Public
 const Home = lazy(() => import("@/pages/Home"));
@@ -60,6 +61,7 @@ function suspend(node: React.ReactNode) {
 export default function App() {
   return (
     <Suspense fallback={<AppSuspenseFallback />}>
+      <LiquidGlassRuntime />
       <Routes>
         <Route element={<GuestOnly />}>
           <Route path="/login" element={suspend(<Login />)} />

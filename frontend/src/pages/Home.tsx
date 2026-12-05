@@ -1,4 +1,3 @@
-import { useEffect, useRef } from "react";
 import { Link } from "react-router-dom";
 import { useAuthStore } from "@/stores/auth";
 import { TASK_TYPE_ICONS, TASK_TYPE_LABELS } from "@/lib/constants";
@@ -35,44 +34,9 @@ const TASK_TYPES: TaskType[] = [
 
 export default function Home() {
   const user = useAuthStore((s) => s.user);
-  const heroRef = useRef<HTMLElement>(null);
-
-  useEffect(() => {
-    const root = heroRef.current;
-    const panel = root?.querySelector<HTMLElement>("[data-liquid-glass]");
-    if (!root || !panel || !("WebGLRenderingContext" in window)) return;
-
-    let cancelled = false;
-    let destroy: (() => void) | undefined;
-    panel.dataset.config = JSON.stringify({
-      blurAmount: 0.12,
-      refraction: 0.34,
-      chromAberration: 0.018,
-      edgeHighlight: 0.2,
-      specular: 0.16,
-      cornerRadius: 30,
-      zRadius: 26,
-      opacity: 0.92,
-      shadowOpacity: 0.18,
-      shadowSpread: 18,
-    });
-
-    const loadLiquidGlass = new Function("url", "return import(url)") as (url: string) => Promise<{ LiquidGlass: { init: (options: { root: HTMLElement; glassElements: HTMLElement[] }) => Promise<{ destroy: () => void }> } }>;
-    void loadLiquidGlass("https://cdn.jsdelivr.net/npm/@ybouane/liquidglass/dist/index.js")
-      .then(async ({ LiquidGlass }: { LiquidGlass: { init: (options: { root: HTMLElement; glassElements: HTMLElement[] }) => Promise<{ destroy: () => void }> } }) => {
-        const instance = await LiquidGlass.init({ root, glassElements: [panel] });
-        if (cancelled) instance.destroy();
-        else destroy = () => instance.destroy();
-      })
-      .catch(() => {
-        // The layered CSS glass styles remain as a lightweight fallback if WebGL or the CDN is unavailable.
-      });
-    return () => { cancelled = true; destroy?.(); };
-  }, []);
-
   return (
     <div className="min-h-screen bg-white">
-      <header className="sticky top-0 z-40 border-b border-slate-200/70 bg-white/90 backdrop-blur">
+      <header className="tf-mobile-nav sticky top-0 z-40 border-b border-slate-200/70 bg-white/90 backdrop-blur">
         <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3.5">
           <Link to="/" className="flex items-center gap-2">
             <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary-600 text-lg font-black text-white">T</span>
@@ -100,7 +64,7 @@ export default function Home() {
       </header>
 
       <main>
-        <section ref={heroRef} className="tf-hero-stage relative isolate mx-auto grid max-w-7xl gap-8 overflow-hidden px-4 py-10 sm:px-8 sm:py-16 lg:min-h-[600px] lg:grid-cols-[1.05fr_.95fr] lg:items-center lg:gap-12">
+        <section className="tf-hero-stage relative isolate mx-auto grid max-w-7xl gap-8 px-4 py-10 sm:px-8 sm:py-16 lg:min-h-[600px] lg:grid-cols-[1.05fr_.95fr] lg:items-center lg:gap-12">
           <img
             className="tf-hero-photo pointer-events-none absolute inset-0 -z-20 h-full w-full object-cover"
             src="https://images.unsplash.com/photo-1774560745853-bcd965d85d12?auto=format&fit=crop&w=2200&q=85"

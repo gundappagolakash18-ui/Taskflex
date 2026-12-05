@@ -112,7 +112,7 @@ export function EmptyState({ icon, title, description, action }: { icon?: ReactN
 export function Avatar({ name, url, size = "md" }: { name: string | null | undefined; url?: string | null; size?: "sm" | "md" | "lg" }) {
   const dims = { sm: "h-8 w-8 text-xs", md: "h-10 w-10 text-sm", lg: "h-16 w-16 text-lg" }[size];
   if (url) {
-    return <img src={url} alt={name ?? "avatar"} className={cn("rounded-full object-cover", dims)} />;
+    return <img src={url} alt={name ?? "avatar"} crossOrigin="anonymous" className={cn("rounded-full object-cover", dims)} />;
   }
   const letters = (name ?? "?")
     .split(" ")
@@ -132,7 +132,8 @@ export function Modal({ open, onClose, title, children, wide = false }: { open: 
   return (
     <div className="fixed inset-0 z-50 flex items-end justify-center bg-slate-950/55 p-0 backdrop-blur-sm sm:items-center sm:p-4" role="dialog" aria-modal="true" aria-label={title}>
       <div className="absolute inset-0" onClick={onClose} aria-hidden />
-      <div className={cn("tf-glass-surface relative max-h-[92vh] w-full overflow-y-auto rounded-t-2xl p-5 shadow-2xl sm:rounded-2xl animate-slide-up", wide ? "sm:max-w-2xl" : "sm:max-w-md")}>
+      <div className={cn("tf-glass-surface relative max-h-[92vh] w-full rounded-t-2xl p-5 shadow-2xl sm:rounded-2xl animate-slide-up", wide ? "sm:max-w-2xl" : "sm:max-w-md")}>
+       <div className="max-h-[calc(92vh-2.5rem)] overflow-y-auto">
         <div className="mb-4 flex items-center justify-between">
           <h2 className="text-lg font-semibold text-slate-900">{title}</h2>
           <button onClick={onClose} className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-600" aria-label="Close">
@@ -140,6 +141,7 @@ export function Modal({ open, onClose, title, children, wide = false }: { open: 
           </button>
         </div>
         {children}
+       </div>
       </div>
     </div>
   );

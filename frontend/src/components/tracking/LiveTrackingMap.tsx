@@ -3,6 +3,7 @@ import L from "leaflet";
 import "leaflet/dist/leaflet.css";
 
 import { deadReckon, lerpAngle, matchToRoute } from "@/utils/deadReckoning";
+import { markLiquidGlassChanged } from "@/components/ui/LiquidGlassSystem";
 
 interface LiveTrackingMapProps {
   destination: { latitude: number; longitude: number };
@@ -61,6 +62,7 @@ export default function LiveTrackingMap({ destination, route, update, className 
     );
     L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
       maxZoom: 19,
+      crossOrigin: true,
       attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
     }).addTo(map);
     destMarkerRef.current = L.marker([destination.latitude, destination.longitude], {
@@ -68,11 +70,16 @@ export default function LiveTrackingMap({ destination, route, update, className 
     }).addTo(map);
     mapRef.current = map;
     const t = window.setTimeout(() => map.invalidateSize(), 80);
+    let lastGlassInvalidation = 0;
 
     const frame = (now: number) => {
       const liveMap = mapRef.current;
       const fix = fixRef.current;
       if (liveMap && fix) {
+        if (now - lastGlassInvalidation >= 500 && containerRef.current) {
+          lastGlassInvalidation = now;
+          markLiquidGlassChanged(containerRef.current);
+        }
         if (!vehicleRef.current) {
           vehicleRef.current = L.marker([fix.latitude, fix.longitude], {
             icon: L.divIcon({ className: "", html: VEHICLE_HTML, iconSize: [36, 36], iconAnchor: [18, 18] }),
